@@ -4,6 +4,13 @@ import { useConversationStore } from '@/stores/conversation'
 
 const conversation = useConversationStore()
 const draft = ref('')
+
+async function submit() {
+  const text = draft.value
+  if (!text.trim() || conversation.loading) return
+  draft.value = ''
+  await conversation.send(text)
+}
 </script>
 
 <template>
@@ -14,18 +21,40 @@ const draft = ref('')
         <h1 class="text-h6">Aucune conversation</h1>
         <p class="text-body-2 text-medium-emphasis mt-2">Les échanges avec l’assistant apparaîtront ici.</p>
       </div>
+      <div v-else class="d-flex flex-column ga-3" aria-live="polite">
+        <div
+          v-for="message in conversation.messages"
+          :key="message.id"
+          class="d-flex"
+          :class="message.role === 'user' ? 'justify-end' : 'justify-start'"
+        >
+          <v-sheet
+            :color="message.role === 'user' ? 'primary' : undefined"
+            border
+            rounded="lg"
+            class="pa-3 text-body-2"
+            style="max-width: 85%; white-space: pre-wrap"
+          >
+            {{ message.content }}
+          </v-sheet>
+        </div>
+        <v-progress-linear v-if="conversation.loading" indeterminate color="primary" aria-label="Réponse en cours" />
+      </div>
     </v-container>
 
     <v-container class="flex-grow-0 pt-0" style="max-width: 860px">
-      <form aria-label="Envoyer un message" @submit.prevent>
+      <v-alert v-if="conversation.error" type="error" variant="tonal" density="compact" class="mb-2">
+        {{ conversation.error }}
+      </v-alert>
+      <form aria-label="Envoyer un message" @submit.prevent="submit">
         <v-textarea
           v-model="draft"
           label="Votre message"
-          placeholder="L’envoi n’est pas encore disponible"
           rows="1"
           max-rows="8"
           auto-grow
           hide-details
+          @keydown.enter.exact.prevent="submit"
         >
           <template #append-inner>
             <v-btn
@@ -33,13 +62,13 @@ const draft = ref('')
               color="primary"
               size="small"
               type="submit"
-              disabled
-              aria-label="Envoyer (fonctionnalité à venir)"
+              :disabled="conversation.loading || !draft.trim()"
+              :loading="conversation.loading"
+              aria-label="Envoyer"
             />
           </template>
         </v-textarea>
       </form>
-      <p class="text-caption text-medium-emphasis mt-1">Fonctionnalité à venir : l’envoi de messages n’est pas encore actif.</p>
     </v-container>
   </div>
 </template>

@@ -29,7 +29,7 @@ def _app_with_test_routes():
 
 async def test_validation_error_format() -> None:
     transport = httpx.ASGITransport(app=_app_with_test_routes())
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+    async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as c:
         response = await c.get("/api/_test/items/abc")
     assert response.status_code == 422
     error = response.json()["error"]
@@ -45,7 +45,7 @@ async def test_method_not_allowed_format(client: httpx.AsyncClient) -> None:
 
 async def _get_boom() -> httpx.Response:
     transport = httpx.ASGITransport(app=_app_with_test_routes(), raise_app_exceptions=False)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+    async with httpx.AsyncClient(transport=transport, base_url="http://localhost") as c:
         return await c.get("/api/_test/boom")
 
 

@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Annotated, Any
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     api_prefix: str = "/api"
     backend_cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
+    # Hôtes acceptés dans l'en-tête Host (protection contre le DNS rebinding).
+    allowed_hosts: Annotated[list[str], NoDecode] = ["localhost", "127.0.0.1"]
     database_url: str = (
         "postgresql+asyncpg://par:change-me@localhost:5433/personal_ai_research"
     )
@@ -27,11 +29,16 @@ class Settings(BaseSettings):
 
     # Clés LLM futures : jamais de valeur en dur.
     anthropic_api_key: SecretStr | None = None
+    anthropic_model: str = "claude-opus-5-5"
+    # Fixé explicitement : ne suit pas une variable ANTHROPIC_BASE_URL du shell.
+    anthropic_base_url: str = "https://api.anthropic.com"
+    # Nombre maximal de streams chat simultanés (au-delà : 429).
+    chat_max_concurrency: int = Field(default=2, ge=1)
     openai_api_key: SecretStr | None = None
 
-    @field_validator("backend_cors_origins", mode="before")
+    @field_validator("backend_cors_origins", "allowed_hosts", mode="before")
     @classmethod
-    def _split_origins(cls, value: Any) -> Any:
+    def _split_list(cls, value: Any) -> Any:
         if isinstance(value, str):
             text = value.strip()
             if text.startswith("["):

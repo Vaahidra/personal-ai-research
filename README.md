@@ -112,12 +112,16 @@ Les deux sont ignorés par Git. Les modèles sont `.env.example` et `frontend/.e
 | `API_PREFIX` | Préfixe des routes API | `/api` |
 | `LOG_LEVEL` | Niveau de logs | `INFO` |
 | `BACKEND_CORS_ORIGINS` | Origines CORS autorisées, séparées par des virgules | `http://localhost:5173` |
+| `ALLOWED_HOSTS` | Hôtes acceptés dans l'en-tête Host, séparés par des virgules (sinon 400) | `localhost,127.0.0.1` |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Identifiants Postgres (obligatoires pour Compose) | `par` / `change-me` / `personal_ai_research` |
 | `POSTGRES_PORT` | Port hôte de Postgres | `5433` |
 | `DATABASE_URL` | URL de connexion SQLAlchemy (asyncpg) | `postgresql+asyncpg://par:change-me@localhost:5433/personal_ai_research` |
 | `QDRANT_URL` | URL de Qdrant | `http://localhost:6333` |
 | `QDRANT_ENABLED` | Active Qdrant (à `true` seulement si lancé avec `--profile vector`) | `false` |
-| `ANTHROPIC_API_KEY` | Clé API Anthropic (futur) | vide |
+| `ANTHROPIC_API_KEY` | Clé API Anthropic (chat en streaming ; sans clé, `POST /api/chat` renvoie 503) | vide |
+| `ANTHROPIC_MODEL` | Modèle Claude utilisé par le chat | `claude-opus-5-5` |
+| `ANTHROPIC_BASE_URL` | URL de l'API Anthropic (fixée pour ne pas suivre la variable du shell) | `https://api.anthropic.com` |
+| `CHAT_MAX_CONCURRENCY` | Nombre maximal de streams chat simultanés (au-delà : 429) | `2` |
 | `OPENAI_API_KEY` | Clé API OpenAI (futur) | vide |
 | `VITE_API_BASE_URL` (frontend) | URL de base de l'API | `/api` |
 | `VITE_APP_NAME` (frontend) | Nom affiché dans l'interface | `Personal AI Research` |
