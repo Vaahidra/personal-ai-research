@@ -1,0 +1,3 @@
+-- Script d'init Postgres (exécuté une seule fois, à la création du volume).
+-- Volontairement vide : le schéma est géré par les migrations du backend.
+-- Exemple (désactivé) : CREATE EXTENSION IF NOT EXISTS pgcrypto;

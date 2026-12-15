@@ -1,0 +1,59 @@
+# Infrastructure de dev local. Les ports ne sont exposés que sur 127.0.0.1.
+# Postgres démarre par défaut ; Qdrant est derrière le profile "vector" :
+#   docker compose up -d                    -> postgres seul
+#   docker compose --profile vector up -d   -> postgres + qdrant
+name: personal-ai-research
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?définir POSTGRES_USER dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:?définir POSTGRES_DB dans .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - par_net
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    profiles: ["vector"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    # L'image n'a ni curl ni wget : GET /readyz via /dev/tcp de bash.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 &&
+          printf "GET /readyz HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 &&
+          head -n 1 <&3 | grep -q " 200 "'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - par_net
+
+volumes:
+  postgres_data:
+  qdrant_data:
+
+networks:
+  par_net:
+    driver: bridge
