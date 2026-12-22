@@ -160,3 +160,7 @@ Puis relancez `docker compose up -d`.
 
 - [docs/architecture.md](docs/architecture.md) : architecture, ports, principes.
 - [infrastructure/docker/README.md](infrastructure/docker/README.md) : détail de l'infrastructure Docker.
+
+## Licence
+
+Projet distribué sous licence [MIT](LICENSE).
